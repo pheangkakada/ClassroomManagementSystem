@@ -1,0 +1,10 @@
+bin
+obj
+.vs
+packages
+.user
+.suo
+.cache
+.pdb
+.exe
+appsettings.json

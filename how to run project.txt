@@ -1,0 +1,185 @@
+=============================================================================
+មុននឹងបើក Project សូមប្រាកដថាម៉ាស៊ីនកុំព្យូទ័រថ្មីនោះបានដំឡើងកម្មវិធីចំនួន ២ នេះសិន៖
+
+XAMPP Control Panel (សម្រាប់ដំណើរការ MySQL Database)
+
+Visual Studio (ជំនាន់ឆ្នាំ 2019 ឬ 2022 សម្រាប់បើកកូដ C# Windows Forms)
+
+=============================================================================
+
+========================================================================================
+1. បើកកម្មវិធី XAMPP រួចចុចប៊ូតុង Start លើ Apache និង MySQL។
+
+2. បើក Browser (Chrome/Edge) រួចវាយពាក្យ localhost/phpmyadmin។
+
+2. ចុចលើ Tab SQL ផ្នែកខាងលើ រួច Copy កូដ SQL ដែលអ្នកមានទាំងអស់ (ចាប់ពី CREATE DATABASE IF NOT EXISTS classroom_db; រហូតដល់កូដ INSERT INTO Users...) យកទៅ Paste បញ្ចូល។
+
+3. ចុចប៊ូតុង Go (ឬ Execute) ដើម្បីបង្កើត Database classroom_db និងតារាង (Tables) ទាំងអស់។
+===========================================================================================
++ sql សម្រាប់បង្កើត Database
+
+-- Create the database if it doesn't exist
+CREATE DATABASE IF NOT EXISTS classroom_db;
+USE classroom_db;
+
+-- ==========================================
+-- 1. CLASSES TABLE
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Classes (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    ClassName VARCHAR(50) NOT NULL,
+    Subject VARCHAR(100) NOT NULL,
+    AcademicYear VARCHAR(20) NOT NULL,
+    Room VARCHAR(50) NOT NULL,
+    IsActive TINYINT(1) DEFAULT 1
+);
+
+-- ==========================================
+-- 2. STUDENTS TABLE
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Students (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    Gender VARCHAR(20) NOT NULL,
+    DateOfBirth DATE NOT NULL,
+    AcademicYear VARCHAR(20) NOT NULL,
+    AssignedClass VARCHAR(50) NOT NULL,
+    ContactNumber VARCHAR(20),
+    Address TEXT,
+    IsActive TINYINT(1) DEFAULT 1,
+    ProfilePicture LONGBLOB NULL
+);
+
+-- ==========================================
+-- 3. ATTENDANCE LOGS TABLE
+-- ==========================================
+CREATE TABLE IF NOT EXISTS AttendanceLogs (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    StudentId INT NOT NULL,
+    ClassName VARCHAR(50) NOT NULL,
+    AttendanceDate DATE NOT NULL,
+    Status VARCHAR(20) NOT NULL,
+    UNIQUE KEY unique_attendance (StudentId, ClassName, AttendanceDate),
+    FOREIGN KEY (StudentId) REFERENCES Students(Id) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 4. PERMISSION REQUESTS TABLE
+-- ==========================================
+CREATE TABLE IF NOT EXISTS PermissionRequests (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    StudentId INT NOT NULL,
+    ClassName VARCHAR(50) NOT NULL,
+    RequestDate DATE NOT NULL,
+    Reason TEXT,
+    Status VARCHAR(20) DEFAULT 'Pending',
+    ProofImage LONGBLOB NULL,
+    FOREIGN KEY (StudentId) REFERENCES Students(Id) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 5. ASSIGNMENTS TABLE (Teacher's tasks)
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Assignments (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    ClassName VARCHAR(50) NOT NULL,
+    Title VARCHAR(200) NOT NULL,
+    Type VARCHAR(50) NOT NULL,       -- Homework, Quiz, Project, etc.
+    SubmitType VARCHAR(50) NOT NULL, -- Submit by Link, Submit by File
+    SubmittedCount INT DEFAULT 0,
+    TotalStudents INT NOT NULL,      -- Expected number of groups/students
+    Status VARCHAR(50) DEFAULT 'Active'
+);
+
+-- ==========================================
+-- 6. ASSIGNMENT SUBMISSIONS TABLE (Student work)
+-- ==========================================
+DROP TABLE IF EXISTS AssignmentSubmissions
+CREATE TABLE AssignmentSubmissions (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    AssignmentId INT NOT NULL,
+    GroupNumber VARCHAR(50) NOT NULL,
+    Topic VARCHAR(255) NULL,             -- NEW: The project topic
+    TeamMembers TEXT NOT NULL,           -- Comma-separated list of student names
+    SubmissionData TEXT NOT NULL,        -- The URL link or the File names uploaded
+    Status VARCHAR(50) DEFAULT 'Submitted',
+    FOREIGN KEY (AssignmentId) REFERENCES Assignments(Id) ON DELETE CASCADE
+);
+-- ==========================================
+-- 7. Login 
+-- ==========================================
+DROP TABLE IF EXISTS Users;
+CREATE TABLE Users (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    Password VARCHAR(255) NOT NULL,
+    Role VARCHAR(50) DEFAULT 'Administrator',
+    CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insert a default admin account just in case!
+INSERT INTO Users (FullName, Email, Password, Role) VALUES ('Geo Robenson', 'admin@mail.com', '123', 'Super Admin');
+
+
+
+
+=============================================================================
++ រៀបតេស្ដ Portal Form
+	- តេស្ដ Student Submit Assignment
+	- ចូលទៅ Program.cs 
+static class Program
+{
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        
+        // បើកឱ្យដើរផ្ទាំង Permission
+        Application.Run(new Forms.PermissionRequestForm()); 
+        
+        // បិទផ្ទាំងផ្សេងៗទៀតដោយដាក់សញ្ញា // ពីមុខ
+        //Application.Run(new Forms.StudentSubmitAssignmentForm()); 
+        //Application.Run(new Forms.LoginForm()); 
+        //Application.Run(new MainForm());
+    }
+}
+	- តេស្ដ Student Request Permission
+	- ចូលទៅ Program.cs 
+static class Program
+{
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        
+        //Application.Run(new Forms.PermissionRequestForm()); 
+        
+        // បើកឱ្យដើរផ្ទាំង Submit Assignment
+        Application.Run(new Forms.StudentSubmitAssignmentForm()); 
+        
+        //Application.Run(new Forms.LoginForm()); 
+        //Application.Run(new MainForm());
+    }
+}
+=============================================================================
+
+
+
+=============================================================================
+--> Install Manage NuGet Packages <--
+
+Right-click your project in the Solution Explorer in Visual Studio.
+
+Select Manage NuGet Packages...
+
+Go to the Browse tab and search for and install these  packages:
+- MySql.Data
+- QRCode
+- AForge.Video.DirectShow
+- ZXing.Net
+- ZXing.Net.Bindings.Windows.
+- OpenCvSharp4.Windows
+- OpenCvSharp4.Extensions

@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AForge.Video.DirectShow" Version="2.2.5" />
+    <PackageReference Include="MySql.Data" Version="9.6.0" />
+    <PackageReference Include="OpenCvSharp4.Extensions" Version="4.13.0.20260226" />
+    <PackageReference Include="OpenCvSharp4.Windows" Version="4.13.0.20260226" />
+    <PackageReference Include="QRCoder" Version="1.7.0" />
+    <PackageReference Include="React.Web.Mvc4" Version="5.2.12" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="ZXing.Net.Bindings.Windows.Compatibility" Version="0.16.14" />
+  </ItemGroup>
+
+</Project>
